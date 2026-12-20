@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090711">
+<title>VYBE MUSIC</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090711;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 18px;
+ background:#100b1c;
+ border-bottom:1px solid #39204d;
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:25px;font-weight:900;color:#c77dff}
+.logo span{color:#00e5ff}
+.tag{font-size:10px;color:#aaa}
+main{padding:18px;max-width:850px;margin:auto}
+.hero{
+ padding:25px 20px;border-radius:20px;
+ background:linear-gradient(135deg,#35105c,#10152d,#47123e);
+ margin-bottom:20px;
+}
+.hero h1{font-size:30px;margin:0 0 8px}
+.hero p{color:#ddd;font-size:13px}
+.search{
+ display:flex;gap:8px;margin:18px 0;
+}
+input{
+ flex:1;min-width:0;padding:14px;
+ border:1px solid #69408b;border-radius:12px;
+ background:#171222;color:white;font-size:15px;
+}
+button{
+ border:0;border-radius:12px;padding:13px 17px;
+ background:#b44cff;color:white;font-weight:bold;
+}
+button:active{opacity:.7}
+h2{font-size:19px}
+#results{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+.song{
+ background:#171222;border:1px solid #30213e;
+ border-radius:15px;overflow:hidden;
+}
+.song img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.songInfo{padding:10px}
+.songInfo b{font-size:13px;display:block}
+.songInfo small{color:#aaa;display:block;margin-top:5px}
+.song button{width:100%;margin-top:10px;padding:10px}
+.player{
+ position:sticky;bottom:0;background:#130e20;
+ border-top:1px solid #67408a;padding:13px;
+ display:flex;gap:12px;align-items:center;
+}
+.player img{width:55px;height:55px;border-radius:10px;object-fit:cover}
+.playerText{flex:1;min-width:0}
+.playerText b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.playerText small{color:#aaa}
+audio{width:100%;height:35px}
+.ai{
+ margin-top:25px;padding:18px;
+ background:#171222;border:1px solid #54316e;
+ border-radius:17px;
+}
+.ai p{color:#ccc;font-size:13px}
+#answer{color:#d7a3ff;line-height:1.5}
+footer{text-align:center;color:#777;font-size:11px;padding:25px}
+@media(min-width:600px){
+ #results{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div>
+  <div class="logo">VYBE <span>MUSIC</span></div>
+  <div class="tag">HEAR YOUR WORLD.</div>
+ </div>
+ <div>🎧</div>
+</header>
+
+<main>
+ <section class="hero">
+  <h1>Feel the music.</h1>
+  <p>Your music. Your world. Your VYBE.</p>
+  <p>Discover music and explore new artists.</p>
+ </section>
+
+ <h2>🔎 Search Music</h2>
+ <div class="search">
+  <input id="query" placeholder="Search songs or artists...">
+  <button onclick="searchMusic()">SEARCH</button>
+ </div>
+
+ <p id="status">Search for your favourite artist or song.</p>
+ <div id="results"></div>
+
+ <section class="ai">
+  <h2>💜 VYBE AI</h2>
+  <p>Your personal music and VYBE MUSIC assistant.</p>
+  <input id="question" placeholder="Ask about music or this app...">
+  <button onclick="askAI()">ASK VYBE</button>
+  <p id="answer">Hi! I'm VYBE AI. Ask me about music or how to use this app.</p>
+ </section>
+</main>
+
+<div class="player">
+ <img id="cover" src="https://placehold.co/100x100/211332/ffffff?text=VYBE" alt="Album">
+ <div class="playerText">
+  <b id="track">Nothing playing</b>
+  <small id="artist">Choose a song preview</small>
+  <audio id="audio" controls></audio>
+ </div>
+</div>
+
+<footer>VYBE MUSIC © 2026 · HEAR YOUR WORLD.</footer>
+
+<script>
+const results=document.getElementById("results");
+const statusText=document.getElementById("status");
+const audio=document.getElementById("audio");
+
+async function searchMusic(){
+ const q=document.getElementById("query").value.trim();
+ if(!q){statusText.textContent="Please enter a song or artist.";return;}
+
+ statusText.textContent="Searching music...";
+ results.innerHTML="";
+
+ try{
+  const url="https://itunes.apple.com/search?term="+
+    encodeURIComponent(q)+"&entity=song&limit=30";
+  const response=await fetch(url);
+  if(!response.ok)throw new Error("Search unavailable");
+  const data=await response.json();
+
+  if(!data.results.length){
+   statusText.textContent="No results found. Try another search.";
+   return;
+  }
+
+  statusText.textContent=data.results.length+" results found.";
+
+  data.results.forEach(song=>{
+   const card=document.createElement("div");
+   card.className="song";
+
+   const img=document.createElement("img");
+   img.src=song.artworkUrl100.replace("100x100","300x300");
+   img.alt="Album artwork";
+
+   const info=document.createElement("div");
+   info.className="songInfo";
+
+   const name=document.createElement("b");
+   name.textContent=song.trackName;
+
+   const artist=document.createElement("small");
+   artist.textContent=song.artistName;
+
+   const button=document.createElement("button");
+   button.textContent=song.previewUrl?"▶ PLAY PREVIEW":"NO PREVIEW";
+
+   if(song.previewUrl){
+    button.onclick=()=>playSong(song);
+   }else{
+    button.disabled=true;
+    button.style.opacity=".5";
+   }
+
+   info.append(name,artist,button);
+   card.append(img,info);
+   results.append(card);
+  });
+ }catch(error){
+  statusText.textContent="Unable to connect. Check your internet and try again.";
+ }
+}
+
+function playSong(song){
+ if(!song.previewUrl)return;
+ audio.src=song.previewUrl;
+ document.getElementById("cover").src=song.artworkUrl100;
+ document.getElementById("track").textContent=song.trackName;
+ document.getElementById("artist").textContent=song.artistName;
+ audio.play().catch(()=>{});
+}
+
+function askAI(){
+ const q=document.getElementById("question").value.toLowerCase().trim();
+ const answer=document.getElementById("answer");
+
+ if(!q){answer.textContent="Ask me something about music or VYBE MUSIC!";return;}
+
+ if(q.includes("update")){
+  answer.textContent="To update VYBE MUSIC, visit our official website and install the latest version.";
+ }else if(q.includes("playlist")){
+  answer.textContent="Playlist management is coming in a future VYBE MUSIC update.";
+ }else if(q.includes("lagu")||q.includes("music")||q.includes("song")){
+  answer.textContent="You can search for songs and artists using the search bar above. Select a song to play its available preview.";
+ }else if(q.includes("artist")||q.includes("penyanyi")){
+  answer.textContent="Search the artist's name above to discover their available songs.";
+ }else if(q.includes("vybe")||q.includes("app")||q.includes("aplikasi")){
+  answer.textContent="Welcome to VYBE MUSIC! Use Search Music to discover tracks and play available previews.";
+ }else{
+  answer.textContent="Sorry! I'm VYBE AI. I only answer questions about music and the VYBE MUSIC application.";
+ }
+}
+
+document.getElementById("query").addEventListener("keydown",e=>{
+ if(e.key==="Enter")searchMusic();
+});
+document.getElementById("question").addEventListener("keydown",e=>{
+ if(e.key==="Enter")askAI();
+});
+</script>
+</body>
+</html>
