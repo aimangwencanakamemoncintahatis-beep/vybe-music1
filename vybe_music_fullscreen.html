@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111014">
+<title>VYBE MUSIC — Hear Your World</title>
+<style>
+:root{
+ --bg:#111014;--panel:#1b191f;--panel2:#242128;--line:#39343e;
+ --text:#f4f0ea;--muted:#aaa3ad;--accent:#d6a46b;--accent2:#9e83a9;
+ --shadow:0 18px 55px #0008;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{height:70px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;background:#111014eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
+.brand{font-size:22px;font-weight:850;letter-spacing:.16em}.brand span{color:var(--accent)}
+.brand-sub{font-size:9px;letter-spacing:.22em;color:var(--muted);margin-top:3px}
+.top-note{font-size:12px;color:var(--muted)}
+.wrap{max-width:1120px;margin:auto;padding:30px 5vw 160px}
+.intro{display:grid;grid-template-columns:1.1fr .9fr;gap:25px;align-items:center;padding:28px 0 38px}
+.eyebrow{font-size:10px;letter-spacing:.24em;color:var(--accent);font-weight:700}
+h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.04em;margin:15px 0}
+.intro p{max-width:470px;color:#bdb6bf;line-height:1.75;font-size:14px}
+.intro-art{min-height:230px;border:1px solid #ffffff14;border-radius:4px;background:radial-gradient(ellipse at 50% 50%,#493a4a 0,#29232d 38%,#17151a 72%);display:grid;place-items:center;overflow:hidden;position:relative}
+.intro-art:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff12;pointer-events:none}
+.big-record{width:185px;height:185px;border-radius:50%;background:repeating-radial-gradient(circle,#17151a 0 3px,#28252c 4px 5px,#111014 6px 8px);box-shadow:0 18px 35px #0009;display:grid;place-items:center;animation:spin 13s linear infinite}
+.big-record:before{content:"";width:60px;height:60px;border-radius:50%;background:var(--accent);border:7px solid #322a30;box-shadow:inset 0 0 0 2px #f0d0a0}
+.big-record:after{content:"V";position:absolute;color:#211b20;font-family:Georgia,serif;font-size:24px;font-weight:bold}
+@keyframes spin{to{transform:rotate(360deg)}}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:22px 0 14px}
+.section-head h2{font-size:21px;font-weight:650;margin:0}
+.section-head small{color:var(--muted);font-size:11px}
+.searchrow{display:flex;gap:9px}
+.searchrow input,.airow input{flex:1;min-width:0;background:#201d24;border:1px solid var(--line);border-radius:3px;color:var(--text);padding:14px 15px;outline:none}
+.searchrow input:focus,.airow input:focus{border-color:var(--accent)}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#211a18;padding:0 19px;border-radius:3px;font-weight:750;font-size:12px;letter-spacing:.08em}
+.btn.secondary{background:transparent;color:var(--accent)}
+.status{color:var(--muted);font-size:12px;margin:12px 0 18px;min-height:18px}
+.results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.song{background:var(--panel);border:1px solid #ffffff10;padding:10px;min-width:0;transition:transform .2s,border-color .2s}
+.song:hover{transform:translateY(-3px);border-color:#d6a46b66}
+.song img{width:100%;aspect-ratio:1;object-fit:cover;display:block;filter:saturate(.83)}
+.song-info{padding:10px 2px 2px}
+.song-info b{display:block;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-info small{display:block;color:var(--muted);font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-actions{display:flex;gap:6px;margin-top:11px}
+.song-actions button{flex:1;padding:9px 5px;font-size:10px;border-radius:2px}
+.heart{max-width:38px!important;border:1px solid var(--line)!important;background:transparent!important;color:var(--text)!important}
+.heart.active{color:#e6a1b2!important;border-color:#e6a1b2!important}
+.empty{grid-column:1/-1;padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line)}
+.lower{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:38px}
+.info-panel{background:var(--panel);border:1px solid #ffffff12;padding:20px}
+.info-panel h3{font-family:Georgia,serif;font-size:23px;font-weight:500;margin:0 0 9px}
+.info-panel p{font-size:12px;color:var(--muted);line-height:1.6}
+.airow{display:flex;gap:7px;margin-top:13px}
+.airow input{padding:11px}
+.airow button{padding:0 12px}
+#answer{color:#d8c4a8;min-height:35px}
+.player-dock{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#17151bf5;border-top:1px solid #554451;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.player-inner{max-width:1120px;margin:auto;min-height:112px;padding:13px 5vw;display:grid;grid-template-columns:70px minmax(130px,1fr) minmax(180px,1.4fr) 110px;gap:16px;align-items:center}
+.record-mini{width:66px;height:66px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#2b2830 3px 4px,#121116 5px 7px);display:grid;place-items:center;position:relative;border:1px solid #514954}
+.record-mini:after{content:"";width:19px;height:19px;border-radius:50%;background:var(--accent);border:4px solid #29232b}
+.record-mini.playing{animation:spin 5s linear infinite}
+.track-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-artist{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.visual{height:38px;display:flex;align-items:center;justify-content:center;gap:4px}
+.visual i{display:block;width:3px;height:8px;border-radius:5px;background:var(--accent2);opacity:.65}
+.visual.active i{animation:wave .8s ease-in-out infinite alternate}
+.visual i:nth-child(2n){animation-delay:.2s}.visual i:nth-child(3n){animation-delay:.4s}.visual i:nth-child(4n){animation-delay:.1s}
+@keyframes wave{to{height:30px;opacity:1;background:var(--accent)}}
+.controls{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.controls button{border:1px solid var(--line);background:transparent;color:var(--text);width:34px;height:34px;border-radius:50%}
+.controls button.main{background:var(--accent);color:#211a18;border:0;width:42px;height:42px;font-size:17px}
+audio{display:none}
+footer{text-align:center;color:#77717a;font-size:10px;letter-spacing:.13em;margin:36px 0}
+
+.fullscreen-btn{border:1px solid var(--line);background:transparent;color:var(--text);padding:9px 11px;border-radius:3px;font-size:10px;letter-spacing:.08em}
+.full-player{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 35%,#39303b 0,#19161d 48%,#100f12 100%);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;color:var(--text);text-align:center}
+.full-player.open{display:flex}
+.full-close{position:absolute;top:22px;right:22px;background:transparent;border:1px solid #ffffff44;color:white;border-radius:50%;width:42px;height:42px;font-size:20px}
+.full-kicker{font-size:10px;letter-spacing:.25em;color:var(--accent);margin-bottom:26px}
+.full-disc{width:min(66vw,330px);height:min(66vw,330px);border-radius:50%;background:repeating-radial-gradient(circle,#111014 0 3px,#302b33 4px 5px,#141217 6px 8px);box-shadow:0 25px 65px #000b;display:grid;place-items:center;margin:0 auto 34px;position:relative}
+.full-disc:before{content:"";width:31%;height:31%;border-radius:50%;background:radial-gradient(circle,#d8b17e 0 9%,#493b3e 10% 22%,#c79b69 23% 100%);border:7px solid #262128;box-shadow:inset 0 0 0 2px #f0d6b1}
+.full-disc:after{content:"";position:absolute;width:1px;height:100%;background:#ffffff0a;left:50%;top:0}
+.full-disc.spinning{animation:spin 6s linear infinite}
+.full-track{font-family:Georgia,serif;font-size:clamp(25px,5vw,38px);margin:0 0 8px;max-width:90vw;overflow-wrap:anywhere}
+.full-artist{color:var(--muted);font-size:13px;margin-bottom:22px}
+.full-wave{display:flex;align-items:center;justify-content:center;gap:4px;height:38px;margin-bottom:22px}
+.full-wave i{height:7px;width:3px;border-radius:4px;background:var(--accent2)}
+.full-wave.active i{animation:wave .75s ease-in-out infinite alternate}
+.full-wave i:nth-child(2n){animation-delay:.18s}.full-wave i:nth-child(3n){animation-delay:.32s}
+.full-controls{display:flex;gap:14px;align-items:center}
+.full-controls button{width:48px;height:48px;border-radius:50%;border:1px solid #ffffff38;background:#ffffff0b;color:white;font-size:17px}
+.full-controls button.main{width:62px;height:62px;background:var(--accent);color:#211a18;border:0;font-size:22px}
+.full-hint{font-size:10px;color:#a69da8;margin-top:25px}
+@media(max-width:700px){.player-inner{grid-template-columns:50px minmax(75px,1fr) 50px 90px}.player-inner .controls{grid-column:auto;margin:0;gap:5px}.player-inner .controls button{width:31px;height:31px}.player-inner .controls button.main{width:37px;height:37px}.player-inner .visual{display:none}.fullscreen-btn{padding:8px 7px;font-size:9px}}
+
+@media(max-width:700px){
+ .topbar{height:62px;padding:0 18px}.wrap{padding:20px 18px 150px}
+ .intro{grid-template-columns:1fr;gap:18px;padding:18px 0 25px}
+ .intro-art{min-height:150px}.big-record{width:125px;height:125px}
+ .results{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .lower{grid-template-columns:1fr}
+ .player-inner{grid-template-columns:54px minmax(90px,1fr) 74px;gap:10px;padding:10px 14px;min-height:88px}
+ .record-mini{width:50px;height:50px}.record-mini:after{width:15px;height:15px}
+ .visual{height:30px;gap:3px}.visual i{width:2px}
+ .controls{grid-column:1/-1;justify-content:center;margin-top:-2px}
+ .player-inner{padding-bottom:9px}
+ .track-title{font-size:12px}
+ .top-note{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div><div class="brand">VYBE <span>MUSIC</span></div><div class="brand-sub">HEAR YOUR WORLD</div></div>
+ <div class="top-note">Independent music discovery</div>
+</header>
+<main class="wrap">
+ <section class="intro">
+  <div>
+   <div class="eyebrow">A PLACE FOR EVERY SOUND</div>
+   <h1>Find your<br>own frequency.</h1>
+   <p>Music discovery, made personal. Search for a track, find an artist, and let the sound take its time.</p>
+  </div>
+  <div class="intro-art" aria-label="Spinning vinyl record"><div class="big-record"></div></div>
+ </section>
+ <section>
+  <div class="section-head"><h2>Discover music</h2><small>Search tracks & artists</small></div>
+  <div class="searchrow"><input id="query" placeholder="Try an artist or song..." autocomplete="off"><button class="btn" onclick="searchMusic()">SEARCH</button></div>
+  <div class="status" id="status">Start with an artist or a song you love.</div>
+  <div class="results" id="results"></div>
+ </section>
+ <section class="lower">
+  <div class="info-panel">
+   <div class="eyebrow">YOUR SPACE</div><h3>Keep the songs close.</h3>
+   <p>Save tracks you like with the heart button. Your favourites stay on this device.</p>
+   <button class="btn secondary" onclick="showFavourites()">VIEW FAVOURITES</button>
+  </div>
+  <div class="info-panel">
+   <div class="eyebrow">MUSIC ASSISTANT</div><h3>Ask VYBE AI</h3>
+   <p>Ask about music or how to use VYBE MUSIC. This starter assistant uses simple built-in answers.</p>
+   <div class="airow"><input id="question" placeholder="Ask about music or VYBE..."><button class="btn" onclick="askAI()">ASK</button></div>
+   <p id="answer">I'm here for music and VYBE MUSIC questions.</p>
+  </div>
+ </section>
+ <footer>VYBE MUSIC · MADE WITH CARE · 2026</footer>
+</main>
+<div class="player-dock">
+ <div class="player-inner">
+  <div class="record-mini" id="record"></div>
+  <div><div class="track-title" id="track">Nothing playing yet</div><div class="track-artist" id="artist">Choose a preview to begin</div></div>
+  <div class="visual" id="visual" aria-label="Audio wave animation"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="controls"><button onclick="togglePlay()" class="main" id="playBtn" aria-label="Play or pause">▶</button><button onclick="stopAudio()" aria-label="Stop">■</button><button class="fullscreen-btn" onclick="openFullPlayer()">FULL</button></div>
+  <audio id="audio"></audio>
+ </div>
+</div>
+
+<div class="full-player" id="fullPlayer" role="dialog" aria-modal="true" aria-label="Full screen music player">
+ <button class="full-close" onclick="closeFullPlayer()" aria-label="Close player">×</button>
+ <div class="full-kicker">NOW PLAYING · VYBE MUSIC</div>
+ <div class="full-disc" id="fullDisc"></div>
+ <h2 class="full-track" id="fullTrack">Nothing playing yet</h2>
+ <div class="full-artist" id="fullArtist">Choose a preview to begin</div>
+ <div class="full-wave" id="fullWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="full-controls"><button onclick="stopAudio()" aria-label="Stop">■</button><button class="main" onclick="togglePlay()" id="fullPlayBtn" aria-label="Play or pause">▶</button></div>
+ <div class="full-hint">TAP × TO RETURN TO VYBE MUSIC</div>
+</div>
+
+<script>
+const audio=document.getElementById('audio');
+const results=document.getElementById('results');
+const statusText=document.getElementById('status');
+let currentResults=[],favourites=JSON.parse(localStorage.getItem('vybe-favourites')||'[]'),showingFaves=false;
+function safeText(v){return String(v||'');}
+
+function openFullPlayer(){
+ const panel=document.getElementById('fullPlayer');
+ panel.classList.add('open');
+ syncFullPlayer();
+ if(panel.requestFullscreen){panel.requestFullscreen().catch(()=>{});}
+}
+function closeFullPlayer(){
+ const panel=document.getElementById('fullPlayer');
+ panel.classList.remove('open');
+ if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});}
+}
+function syncFullPlayer(){
+ document.getElementById('fullTrack').textContent=document.getElementById('track').textContent;
+ document.getElementById('fullArtist').textContent=document.getElementById('artist').textContent;
+ document.getElementById('fullDisc').classList.toggle('spinning',!audio.paused && !!audio.src);
+ document.getElementById('fullWave').classList.toggle('active',!audio.paused && !!audio.src);
+ document.getElementById('fullPlayBtn').textContent=audio.paused?'▶':'Ⅱ';
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(!document.fullscreenElement)document.getElementById('fullPlayer').classList.remove('open');
+});
+
+async function searchMusic(){
+ const q=document.getElementById('query').value.trim();showingFaves=false;
+ if(!q){statusText.textContent='Type an artist or song first.';return;}
+ statusText.textContent='Looking for music...';results.innerHTML='';
+ try{
+  const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&entity=song&limit=30');
+  if(!r.ok)throw new Error('Network');
+  const data=await r.json();currentResults=data.results||[];
+  renderSongs(currentResults);
+  statusText.textContent=currentResults.length?currentResults.length+' tracks found.':'No tracks found. Try another search.';
+ }catch(e){statusText.textContent='Could not load results. Check your connection and try again.';}
+}
+function renderSongs(items){
+ results.innerHTML='';
+ if(!items.length){results.innerHTML='<div class="empty">No tracks to show yet.</div>';return;}
+ items.forEach((song)=>{
+  const card=document.createElement('article');card.className='song';
+  const img=document.createElement('img');img.src=song.artworkUrl100?song.artworkUrl100.replace('100x100','400x400'):'';img.alt='Album artwork';
+  const info=document.createElement('div');info.className='song-info';
+  const title=document.createElement('b');title.textContent=safeText(song.trackName);
+  const artist=document.createElement('small');artist.textContent=safeText(song.artistName);
+  const actions=document.createElement('div');actions.className='song-actions';
+  const play=document.createElement('button');play.className='btn';play.textContent=song.previewUrl?'PLAY 30 SEC':'NO PREVIEW';
+  play.disabled=!song.previewUrl;if(!song.previewUrl)play.style.opacity='.45';
+  play.onclick=()=>playSong(song);
+  const heart=document.createElement('button');heart.className='heart'+(isFav(song.trackId)?' active':'');heart.textContent=isFav(song.trackId)?'♥':'♡';heart.title='Save favourite';
+  heart.onclick=()=>toggleFav(song,heart);
+  actions.append(play,heart);info.append(title,artist,actions);card.append(img,info);results.append(card);
+ });
+}
+function playSong(song){
+ if(!song.previewUrl)return;
+ audio.src=song.previewUrl;audio.play().then(()=>{
+  document.getElementById('track').textContent=safeText(song.trackName);
+  document.getElementById('artist').textContent=safeText(song.artistName);
+  document.getElementById('record').classList.add('playing');
+  document.getElementById('visual').classList.add('active');
+  document.getElementById('playBtn').textContent='Ⅱ';syncFullPlayer();
+ }).catch(()=>{statusText.textContent='Tap play again to allow audio playback.';});
+}
+function togglePlay(){if(!audio.src)return;if(audio.paused)audio.play();else audio.pause();}
+function stopAudio(){audio.pause();audio.currentTime=0;document.getElementById('record').classList.remove('playing');document.getElementById('visual').classList.remove('active');document.getElementById('playBtn').textContent='▶';}
+audio.addEventListener('play',()=>{document.getElementById('record').classList.add('playing');document.getElementById('visual').classList.add('active');document.getElementById('playBtn').textContent='Ⅱ';syncFullPlayer();});
+audio.addEventListener('pause',()=>{document.getElementById('record').classList.remove('playing');document.getElementById('visual').classList.remove('active');document.getElementById('playBtn').textContent='▶';syncFullPlayer();});
+audio.addEventListener('ended',()=>{document.getElementById('record').classList.remove('playing');document.getElementById('visual').classList.remove('active');});
+function isFav(id){return favourites.some(x=>x.trackId===id);}
+function toggleFav(song,btn){
+ if(isFav(song.trackId))favourites=favourites.filter(x=>x.trackId!==song.trackId);
+ else favourites.push({trackId:song.trackId,trackName:song.trackName,artistName:song.artistName,artworkUrl100:song.artworkUrl100,previewUrl:song.previewUrl});
+ localStorage.setItem('vybe-favourites',JSON.stringify(favourites));
+ btn.classList.toggle('active',isFav(song.trackId));btn.textContent=isFav(song.trackId)?'♥':'♡';
+}
+function showFavourites(){showingFaves=true;statusText.textContent='Your saved tracks on this device.';renderSongs(favourites);}
+function askAI(){
+ const q=document.getElementById('question').value.toLowerCase().trim(),a=document.getElementById('answer');
+ if(!q){a.textContent='Ask me something about music or VYBE MUSIC.';return;}
+ if(/update|kemas kini/.test(q))a.textContent='To update VYBE MUSIC, check the official VYBE MUSIC website for the newest version.';
+ else if(/playlist|favourite|favorite|simpan/.test(q))a.textContent='Tap the heart beside a track to save it. Your saved tracks are available in Your Space on this device.';
+ else if(/search|cari|artist|penyanyi|lagu|song|music|muzik/.test(q))a.textContent='Use Discover music to search by song title or artist. Some tracks offer a short preview.';
+ else if(/vybe|app|aplikasi|player/.test(q))a.textContent='VYBE MUSIC is an independent music discovery project. Search tracks, play available previews and save favourites.';
+ else a.textContent='I can only help with music and the VYBE MUSIC app. Try asking how to search, play a preview, save a track or update the app.';
+}
+document.getElementById('query').addEventListener('keydown',e=>{if(e.key==='Enter')searchMusic();});
+document.getElementById('question').addEventListener('keydown',e=>{if(e.key==='Enter')askAI();});
+</script>
+</body>
+</html>
